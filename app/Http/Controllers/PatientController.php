@@ -8,9 +8,38 @@ use Illuminate\Validation\Rule;
 
 class PatientController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $patients = Patient::all();
+        $query = Patient::query();
+
+        // Search berdasarkan nama atau nomor rekam medis
+        if ($request->filled('search')) {
+            $search = $request->search;
+
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                    ->orWhere('medical_record_number', 'like', "%{$search}%");
+            });
+        }
+
+        // Filter gender
+        if ($request->filled('gender')) {
+            $query->where('gender', $request->gender);
+        }
+
+        // Sorting dengan whitelist
+        $allowedSorts = ['name', 'medical_record_number', 'created_at'];
+        $sort = in_array($request->sort, $allowedSorts)
+            ? $request->sort
+            : 'name';
+
+        $direction = $request->direction === 'desc' ? 'desc' : 'asc';
+
+        $patients = $query
+            ->orderBy($sort, $direction)
+            ->paginate(10)
+            ->withQueryString();
+
         return view('pasien.index', compact('patients'));
     }
 

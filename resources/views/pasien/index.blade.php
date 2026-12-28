@@ -13,6 +13,36 @@
         </div>
     @endif
 
+    <form method="GET" action="{{ route('pasien.index') }}" style="margin-bottom: 15px;">
+        <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama / No. RM" style="padding: 6px;">
+
+        <select name="gender" style="padding: 6px;">
+            <option value="">Semua Gender</option>
+            <option value="L" @selected(request('gender') === 'L')>Laki-laki</option>
+            <option value="P" @selected(request('gender') === 'P')>Perempuan</option>
+        </select>
+
+        <select name="sort" style="padding: 6px;">
+            <option value="name" @selected(request('sort', 'name') === 'name')>Nama</option>
+            <option value="medical_record_number" @selected(request('sort') === 'medical_record_number')>No. RM</option>
+            <option value="created_at" @selected(request('sort') === 'created_at')>Tanggal Input</option>
+        </select>
+
+        <select name="direction" style="padding: 6px;">
+            <option value="asc" @selected(request('direction', 'asc') === 'asc')>A-Z / Terlama</option>
+            <option value="desc" @selected(request('direction') === 'desc')>Z-A / Terbaru</option>
+        </select>
+
+        <button type="submit" style="padding: 6px 12px;">Terapkan</button>
+        <a href="{{ route('pasien.index') }}" style="margin-left: 8px;">Reset</a>
+    </form>
+
+    @if (request('search'))
+        <p>Hasil pencarian: <strong>{{ request('search') }}</strong></p>
+    @endif
+
+    <p>Menampilkan {{ $patients->count() }} dari {{ $patients->total() }} data.</p>
+
     <table border="1" cellpadding="8" cellspacing="0" style="width: 100%; text-align: left;">
         <thead>
             <tr style="background-color: #f2f2f2;">
@@ -27,13 +57,13 @@
         <tbody>
             @forelse ($patients as $patient)
                 <tr>
-                    <td>{{ $loop->iteration }}</td>
+                    <td>{{ $patients->firstItem() + $loop->index }}</td>
                     <td>{{ $patient->medical_record_number }}</td>
                     <td>{{ $patient->name }}</td>
                     <td>{{ $patient->gender }}</td>
                     <td>{{ $patient->address }}</td>
                     <td>
-                        <a href="{{ route('pasien.edit', $patient->id) }}" style="color: blue;">Edit</a> | 
+                        <a href="{{ route('pasien.edit', $patient->id) }}" style="color: blue;">Edit</a> |
                         <form action="{{ route('pasien.destroy', $patient->id) }}" method="POST" style="display: inline;" onsubmit="return confirm('Hapus data pasien ini?');">
                             @csrf
                             @method('DELETE')
@@ -43,9 +73,13 @@
                 </tr>
             @empty
                 <tr>
-                    <td colspan="6" style="text-align: center;">Belum ada data pasien.</td>
+                    <td colspan="6" style="text-align: center;">Tidak ada data pasien yang ditemukan.</td>
                 </tr>
             @endforelse
         </tbody>
     </table>
+
+    <div style="margin-top: 15px;">
+        {{ $patients->links() }}
+    </div>
 @endsection

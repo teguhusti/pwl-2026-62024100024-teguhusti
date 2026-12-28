@@ -8,11 +8,48 @@ use App\Models\Poli;
 
 class DoctorController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $doctors = Doctor::with('poli')->get();
+        $query = Doctor::with('poli');
 
-        return view('dokter.index', compact('doctors'));
+        // Search berdasarkan nama atau kode dokter
+        if ($request->filled('search')) {
+            $search = $request->search;
+
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                  ->orWhere('doctor_code', 'like', "%{$search}%");
+            });
+        }
+
+        // Filter berdasarkan Poli
+        if ($request->filled('poli_id')) {
+            $query->where('poli_id', $request->poli_id);
+        }
+
+        // Filter berdasarkan status aktif
+        if ($request->filled('is_active')) {
+            $query->where('is_active', $request->is_active);
+        }
+
+        // Whitelist sorting
+        $allowedSorts = ['name', 'doctor_code', 'created_at'];
+        $sort = in_array($request->sort, $allowedSorts)
+            ? $request->sort
+            : 'name';
+
+        $direction = $request->direction === 'desc' ? 'desc' : 'asc';
+
+        $doctors = $query
+            ->orderBy($sort, $direction)
+            ->paginate(10)
+            ->withQueryString();
+
+        $polis = Poli::where('is_active', true)
+            ->orderBy('name')
+            ->get();
+
+        return view('dokter.index', compact('doctors', 'polis'));
     }
 
     public function create()
