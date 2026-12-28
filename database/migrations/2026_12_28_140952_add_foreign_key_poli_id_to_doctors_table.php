@@ -6,26 +6,20 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
-{
-    Schema::table('doctors', function (Blueprint $table) {
-        $table->foreign('poli_id')
-            ->references('id')
-            ->on('polies')
-            ->nullOnDelete();
-    });
-}
+    {
+        Schema::table('doctors', function (Blueprint $table) {
+            $table->foreign('poli_id')
+                ->references('id')
+                ->on('polies')
+                ->nullOnDelete();
+        });
+    }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
-{
-    Schema::table('doctors', function (Blueprint $table) {
-        $table->dropForeign(['poli_id']);
-    });
-}
+    {
+        Schema::table('doctors', function (Blueprint $table) {
+            $table->dropForeign(['poli_id']);
+        });
+    }
 };

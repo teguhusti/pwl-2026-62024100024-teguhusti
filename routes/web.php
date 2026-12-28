@@ -17,16 +17,15 @@ Route::get('/klinik', function () {
 
 Route::resource('pasien', PatientController::class);
 Route::get('/pasien/{id}', [PatientController::class, 'show']);
+
 Route::resource('dokter', DoctorController::class);
-Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 Route::resource('poli', PoliController::class);
+
+Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
 Route::get('/tentang', function () {
     return 'Sistem Informasi Klinik Dikembangkan menggunakan Laravel';
 });
 
-// Route untuk halaman utama (pakai Named Route)
 Route::get('/jadwal', [ScheduleController::class, 'index'])->name('jadwal.index');
-
-// Route untuk parameter hari (harus di bawah route /jadwal)
 Route::get('/jadwal/{hari}', [ScheduleController::class, 'show']);
