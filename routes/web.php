@@ -6,6 +6,7 @@ use App\Http\Controllers\DoctorController;
 use App\Http\Controllers\PoliController;
 use App\Http\Controllers\ScheduleController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\RegistrationController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -29,3 +30,5 @@ Route::get('/tentang', function () {
 
 Route::get('/jadwal', [ScheduleController::class, 'index'])->name('jadwal.index');
 Route::get('/jadwal/{hari}', [ScheduleController::class, 'show']);
+
+Route::get('/registrations', [RegistrationController::class, 'index'])->name('registrations.index');
