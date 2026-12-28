@@ -17,7 +17,7 @@ Route::get('/klinik', function () {
 
 Route::resource('pasien', PatientController::class);
 Route::get('/pasien/{id}', [PatientController::class, 'show']);
-Route::get('/dokter', [DoctorController::class, 'index'])->name('dokter.index');
+Route::resource('dokter', DoctorController::class);
 Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 Route::resource('poli', PoliController::class);
 

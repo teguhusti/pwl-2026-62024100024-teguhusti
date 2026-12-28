@@ -5,17 +5,9 @@
 @section('content')
     <h1>Data Poli Klinik</h1>
 
-    <!-- Tombol Tambah Data -->
-    <a href="{{ route('poli.create') }}" style="display: inline-block; background-color: blue; color: white; padding: 10px; text-decoration: none; margin-bottom: 15px;">Tambah Poli</a>
+    <a href="{{ route('poli.create') }}">+ Tambah Poli</a>
 
-    <!-- Pesan Sukses (Flash Message) -->
-    @if (session('success'))
-        <div style="background-color: #d4edda; color: #155724; padding: 10px; margin-bottom: 15px;">
-            {{ session('success') }}
-        </div>
-    @endif
-
-    <table border="1" cellpadding="8" cellspacing="0" style="width: 100%; text-align: left;">
+    <table border="1" cellpadding="8" cellspacing="0" style="width: 100%; text-align: left; margin-top: 20px;">
         <thead>
             <tr style="background-color: #f2f2f2;">
                 <th>No.</th>
@@ -27,30 +19,32 @@
             </tr>
         </thead>
         <tbody>
-            @forelse ($polies as $poli)
+            @forelse ($polis as $poli)
                 <tr>
                     <td>{{ $loop->iteration }}</td>
                     <td>{{ $poli->poli_code }}</td>
                     <td>{{ $poli->name }}</td>
-                    <td>{{ $poli->description }}</td>
+                    <td>{{ $poli->description ?? '-' }}</td>
                     <td>
                         @if ($poli->is_active)
-                            <span style="color: green;">Aktif</span>
+                            <span style="color: green; font-weight: bold;">Aktif</span>
                         @else
-                            <span style="color: red;">Tidak Aktif</span>
+                            <span style="color: red; font-weight: bold;">Tidak Aktif</span>
                         @endif
                     </td>
                     <td>
-    <!-- Tombol Edit -->
-    <a href="{{ route('poli.edit', $poli->id) }}" style="color: blue;">Edit</a> | 
+                        <a href="{{ route('poli.show', $poli->id) }}">Detail</a>
+                        |
+                        <a href="{{ route('poli.edit', $poli->id) }}">Edit</a>
 
-    <!-- Tombol Hapus (Wajib pakai Form, bukan link biasa) -->
-    <form action="{{ route('poli.destroy', $poli->id) }}" method="POST" style="display: inline;" onsubmit="return confirm('Yakin ingin menghapus data poli ini?');">
-        @csrf
-        @method('DELETE')
-        <button type="submit" style="background: none; border: none; color: red; cursor: pointer; text-decoration: underline; padding: 0;">Hapus</button>
-    </form>
-</td>
+                        <form action="{{ route('poli.destroy', $poli->id) }}" method="POST" style="display:inline;">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" onclick="return confirm('Yakin hapus poli ini?')" style="color: red; background: none; border: none; cursor: pointer; padding: 0;">
+                                Hapus
+                            </button>
+                        </form>
+                    </td>
                 </tr>
             @empty
                 <tr>

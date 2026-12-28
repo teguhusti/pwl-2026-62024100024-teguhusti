@@ -6,27 +6,22 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
-        Schema::create('doctors', function (Blueprint $table) {
-            $table->id();
-            $table->string('doctor_code')->unique(); // Unik
-            $table->string('name');
-            $table->string('specialization');
-            $table->string('phone', 20)->nullable(); // Boleh kosong
-            $table->boolean('is_active')->default(true); // True/False
-            $table->timestamps();
+        Schema::table('doctors', function (Blueprint $table) {
+            $table->foreignId('poli_id')
+                ->nullable()
+                ->after('specialization')
+                ->constrained('polis')
+                ->nullOnDelete();
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
-        Schema::dropIfExists('doctors');
+        Schema::table('doctors', function (Blueprint $table) {
+            $table->dropForeign(['poli_id']);
+            $table->dropColumn('poli_id');
+        });
     }
 };
